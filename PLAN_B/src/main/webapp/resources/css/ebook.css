@@ -1,0 +1,371 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: radial-gradient(circle at center, #1c1f25 0, #050608 65%);
+    color: #f5f5f5;
+}
+
+/* ---------- 컬러 테마 ---------- */
+
+:root {
+    /* 종이 느낌 (밝은 흰색) */
+    --reader-bg-light: #ffffff;   /* ★ 완전 흰색으로 변경 */
+    --reader-font-light: #222222;
+
+    /* 클래식 세피아 */
+    --reader-bg-sepia: #f6ead7;
+    --reader-font-sepia: #3b2c1c;
+
+    /* 부드러운 그레이 */
+    --reader-bg-soft: #eef1f4;
+    --reader-font-soft: #1f252b;
+
+    /* 다크 모드 */
+    --reader-bg-dark: #14161b;
+    --reader-font-dark: #f5f5f5;
+}
+
+.ebook-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 48px;
+}
+
+/* 상단 정보 */
+
+.ebook-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    color: #f5f5f5;
+}
+
+.book-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.book-sub {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.dot {
+    margin: 0 4px;
+}
+
+.reading-info {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* ---------- 메인 영역 + 책 카드 ---------- */
+
+.ebook-main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ebook-reader {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 책 카드 전체 (두 페이지 한 화면) */
+.ebook-book {
+    position: relative;
+    width: min(1100px, 80vw);
+    height: min(640px, 78vh);
+    border-radius: 26px;
+    background: transparent;
+    box-shadow:
+        0 22px 40px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+}
+
+/* 실제 페이지 영역 – 2컬럼으로 나뉜 내용 */
+
+.ebook-page-columns {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 38px 52px;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    column-count: 2;
+    column-gap: 64px;
+    column-fill: auto;
+    font-size: 18px;
+    line-height: 1.9;
+
+    z-index: 1;  /* ★ 세로선(2)보다 아래 */
+}
+
+/* 스크롤바 숨기기 */
+.ebook-page-columns::-webkit-scrollbar {
+    display: none;
+}
+
+/* 오른쪽 끝에 다음 페이지 글자 살짝 보이는 것 가리기용 마스크 */
+.ebook-page-columns::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 12px; /* 필요하면 16px 정도까지 늘려도 됨 */
+    pointer-events: none;
+    /* 배경색은 현재 페이지 배경색과 동일하게 */
+    background: var(--reader-bg-light);
+}
+
+/* 세피아 / 소프트 / 다크 테마일 때도 각각 맞춰줌 */
+.theme-sepia .ebook-page-columns::after {
+    background: var(--reader-bg-sepia);
+}
+.theme-soft .ebook-page-columns::after {
+    background: var(--reader-bg-soft);
+}
+.theme-dark .ebook-page-columns::after {
+    background: var(--reader-bg-dark);
+}
+
+
+.ebook-page-columns {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+
+/* 가운데 페이지 구분 세로선 */
+.ebook-book::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0),
+        rgba(0, 0, 0, 0.18),
+        rgba(0, 0, 0, 0)
+    );
+    pointer-events: none;
+    z-index: 2;  
+}
+
+
+/* 테마별 책 배경/글자색 */
+
+.theme-light .ebook-page-columns {
+    background: var(--reader-bg-light);
+    color: var(--reader-font-light);
+}
+
+.theme-sepia .ebook-page-columns {
+    background: var(--reader-bg-sepia);
+    color: var(--reader-font-sepia);
+}
+
+.theme-soft .ebook-page-columns {
+    background: var(--reader-bg-soft);
+    color: var(--reader-font-soft);
+}
+
+.theme-dark .ebook-page-columns {
+    background: var(--reader-bg-dark);
+    color: var(--reader-font-dark);
+}
+
+/* 표지 영역 & 제목 등 간단 스타일 */
+
+.page-cover {
+    break-after: column;
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.page-cover img {
+    width: 120px;
+    margin-bottom: 16px;
+}
+
+.page-cover-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-cover-meta {
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 16px 0 10px;
+    break-inside: avoid;
+}
+
+p {
+    margin-bottom: 10px;
+    break-inside: avoid;
+}
+
+/* 좌/우 클릭 영역 */
+
+.click-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    cursor: pointer;
+    z-index: 5;
+    background: transparent;
+}
+
+.click-prev {
+    left: 0;
+}
+
+.click-next {
+    right: 0;
+}
+
+/* ---------- 하단 컨트롤 바 ---------- */
+
+.control-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f5f5f5;
+    font-size: 12px;
+    gap: 12px;
+}
+
+.control-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.control-item i {
+    font-size: 13px;
+}
+
+.control-item span {
+    font-size: 12px;
+}
+
+.font-controls {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.control-icon-btn {
+    border: none;
+    outline: none;
+    border-radius: 999px;
+    padding: 4px 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+}
+
+.control-icon-btn .icon-label {
+    font-size: 11px;
+}
+
+.page-indicator {
+    margin-left: 10px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.9;
+}
+
+/* 페이지 점프 패널 */
+
+.page-jump-panel {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-size: 12px;
+    display: none;
+    z-index: 20;
+}
+
+.page-jump-input-wrap {
+    display: flex;
+    margin-top: 6px;
+    gap: 6px;
+}
+
+.page-jump-input-wrap input {
+    width: 60px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: #fff;
+    outline: none;
+    font-size: 12px;
+}
+
+.page-jump-input-wrap button {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    background: #ffd55b;
+    color: #222;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 반응형 조금만 */
+
+@media (max-width: 900px) {
+    .ebook-wrapper {
+        padding: 20px;
+    }
+    .ebook-book {
+        width: 100%;
+    }
+    .ebook-page-columns {
+        padding: 32px 40px;
+        column-gap: 40px;
+    }
+}
